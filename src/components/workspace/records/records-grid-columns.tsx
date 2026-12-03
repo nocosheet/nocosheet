@@ -12,7 +12,7 @@ import type { Aggregate } from "@/lib/records/aggregates";
 
 import { CellEditor, CellValue, cellMode } from "./cells";
 import { AggregateCell } from "./cells/aggregate-cell";
-import { ColumnHeader } from "./column-header";
+import { AddColumnHeader, ColumnHeader } from "./column-header";
 import type { ViewerColumn } from "./columns";
 import { type DraftRow, isDraft } from "./use-draft-row";
 
@@ -31,6 +31,7 @@ export function useRecordsGridColumns<TSelected extends { rowSelection: Record<s
   onCellChange,
   selectable,
   draft,
+  addColumn,
 }: {
   table: ReactTable<typeof dataTableFeatures, ViewerRow, TSelected>;
   byKey: ReadonlyMap<string, ViewerColumn>;
@@ -42,6 +43,7 @@ export function useRecordsGridColumns<TSelected extends { rowSelection: Record<s
   onCellChange: (original: ViewerRow, draft: ViewerRow, column: ViewerColumn) => void;
   selectable: boolean;
   draft?: DraftRow;
+  addColumn: boolean;
 }) {
   const visible = table.getVisibleLeafColumns();
   const visibleKey = visible.map((column) => column.id).join("|");
@@ -144,6 +146,7 @@ export function useRecordsGridColumns<TSelected extends { rowSelection: Record<s
             width: meta.width,
             minWidth: 96,
             resizable: true,
+            draggable: true,
             sortable: column.getCanSort(),
             renderHeaderCell: ({ sortDirection }) => (
               <ColumnHeader
@@ -188,6 +191,25 @@ export function useRecordsGridColumns<TSelected extends { rowSelection: Record<s
           },
         ];
       }),
+      ...(addColumn
+        ? [
+            {
+              key: "__add",
+              name: "",
+              width: 44,
+              minWidth: 44,
+              maxWidth: 44,
+              resizable: false,
+              sortable: false,
+              headerCellClass: "records-add-column",
+              cellClass: "records-add-column",
+              summaryCellClass: "records-add-column",
+              renderHeaderCell: () => <AddColumnHeader />,
+              renderCell: () => null,
+              renderSummaryCell: () => null,
+            },
+          ]
+        : []),
     ],
     [
       visibleKey,
@@ -201,6 +223,7 @@ export function useRecordsGridColumns<TSelected extends { rowSelection: Record<s
       onOpenRecord,
       selectable,
       draft,
+      addColumn,
     ],
   );
 }

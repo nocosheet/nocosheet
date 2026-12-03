@@ -1,47 +1,53 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { EditColumnSheet } from "@/components/workspace/tables/edit-column-sheet";
+import { NewColumnSheet } from "@/components/workspace/tables/new-column-sheet";
 import { requireOnline } from "@/lib/require-online";
 
 export const Route = createFileRoute(
   "/workspaces/$workspace/_core/tables/$table/views/$view/_viewer/column",
 )({
-  validateSearch: (search: Record<string, unknown>): { column: number } => {
-    const column = Number(search.column);
-    return { column: Number.isInteger(column) && column > 0 ? column : 0 };
+  validateSearch: (search: Record<string, unknown>): { id?: number; new?: true } => {
+    const id = Number(search.id);
+    return {
+      id: Number.isInteger(id) && id > 0 ? id : undefined,
+      new: search.new === true || search.new === "true" || search.new === "" ? true : undefined,
+    };
   },
   pendingComponent: () => null,
   beforeLoad: ({ context, location, params, search }) => {
-    if (!context.workspace.isAdmin || !search.column)
+    if (!context.workspace.isAdmin || (!search.id && !search.new))
       throw redirect({
         to: "/workspaces/$workspace/tables/$table/views/$view",
         params,
-        search: ({ column: _column, ...rest }) => rest,
+        search: ({ id: _id, new: _new, ...rest }) => rest,
         replace: true,
       });
     requireOnline(location);
   },
-  component: EditColumnPage,
+  component: ColumnPage,
 });
 
-function EditColumnPage() {
+function ColumnPage() {
   const { workspace, table, view } = Route.useParams();
-  const { column } = Route.useSearch();
+  const { id, new: creating } = Route.useSearch();
   const navigate = Route.useNavigate();
+  const close = () =>
+    navigate({
+      to: "/workspaces/$workspace/tables/$table/views/$view",
+      params: { workspace, table, view },
+      search: ({ id: _id, new: _new, ...rest }) => rest,
+    });
 
-  return (
+  return creating ? (
+    <NewColumnSheet workspace={workspace} tableId={Number(table)} onClose={close} />
+  ) : (
     <EditColumnSheet
-      key={column}
+      key={id}
       workspace={workspace}
       tableId={Number(table)}
-      columnId={column}
-      onClose={() =>
-        navigate({
-          to: "/workspaces/$workspace/tables/$table/views/$view",
-          params: { workspace, table, view },
-          search: ({ column: _column, ...rest }) => rest,
-        })
-      }
+      columnId={id ?? 0}
+      onClose={close}
     />
   );
 }

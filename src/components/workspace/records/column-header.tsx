@@ -2,8 +2,9 @@ import { useState } from "react";
 
 import { Link } from "@tanstack/react-router";
 
-import { ChevronDownIcon, CopyIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import { ChevronDownIcon, CopyIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import {
   Menu,
   MenuCheckboxItem,
@@ -97,7 +98,7 @@ export function ColumnHeader({
                     <Link
                       from="/workspaces/$workspace/tables/$table/views/$view"
                       to="./column"
-                      search={(previous) => ({ ...previous, column: adminColumnId })}
+                      search={(previous) => ({ ...previous, id: adminColumnId })}
                     />
                   }
                 >
@@ -135,6 +136,42 @@ export function ColumnHeader({
           />
         )}
       </span>
+    </span>
+  );
+}
+
+export function AddColumnHeader() {
+  const online = useOnline();
+  const label = online ? "Add column" : "Add column (needs a connection)";
+
+  return (
+    <span
+      className="flex h-full w-full items-center justify-center"
+      onClick={stop}
+      onPointerDown={stop}
+      onKeyDown={stop}
+    >
+      {online ? (
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label={label}
+          title={label}
+          render={
+            <Link
+              from="/workspaces/$workspace/tables/$table/views/$view"
+              to="./column"
+              search={(previous) => ({ ...previous, new: true })}
+            />
+          }
+        >
+          <PlusIcon />
+        </Button>
+      ) : (
+        <Button variant="ghost" size="icon-xs" aria-label={label} title={label} disabled>
+          <PlusIcon />
+        </Button>
+      )}
     </span>
   );
 }
