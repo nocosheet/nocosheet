@@ -87,7 +87,7 @@ export function ColumnSheet({
   );
 }
 
-function ColumnForm({
+export function ColumnForm({
   initial,
   locked,
   taken,

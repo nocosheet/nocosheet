@@ -98,3 +98,14 @@
 .records-grid .rdg-bottom-summary-row[style*="top:"] {
   top: auto !important;
 }
+
+.records-grid .records-column-menu {
+  opacity: 0;
+}
+
+.records-grid .rdg-cell:hover .records-column-menu,
+.records-grid .records-column-menu:focus-visible,
+.records-grid .records-column-menu[data-sorted],
+.records-grid .records-column-menu[data-popup-open] {
+  opacity: 1;
+}

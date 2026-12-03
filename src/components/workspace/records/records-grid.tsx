@@ -78,6 +78,7 @@ export function RecordsGrid<TSelected extends { rowSelection: Record<string, boo
     table,
     byKey,
     workspace,
+    tableId,
     canEdit: canEdit || !!draft,
     canEditRow: (row) => isDraft(row) || canEditRow(row),
     onOpenRecord,

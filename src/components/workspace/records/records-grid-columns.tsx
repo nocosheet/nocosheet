@@ -2,24 +2,17 @@ import { useMemo } from "react";
 
 import type { ReactTable } from "@tanstack/react-table";
 
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  CheckIcon,
-  HashIcon,
-  Maximize2Icon,
-  XIcon,
-} from "lucide-react";
+import { CheckIcon, HashIcon, Maximize2Icon, XIcon } from "lucide-react";
 import type { Column, RenderEditCellContentProps } from "react-data-grid";
 
 import type { dataTableFeatures } from "@/components/shared/data-table/features";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { NamedIcon } from "@/components/workspace/tables/named-icon";
 import type { Aggregate } from "@/lib/records/aggregates";
 
 import { CellEditor, CellValue, cellMode } from "./cells";
 import { AggregateCell } from "./cells/aggregate-cell";
+import { ColumnHeader } from "./column-header";
 import type { ViewerColumn } from "./columns";
 import { type DraftRow, isDraft } from "./use-draft-row";
 
@@ -31,6 +24,7 @@ export function useRecordsGridColumns<TSelected extends { rowSelection: Record<s
   table,
   byKey,
   workspace,
+  tableId,
   canEdit,
   canEditRow,
   onOpenRecord,
@@ -41,6 +35,7 @@ export function useRecordsGridColumns<TSelected extends { rowSelection: Record<s
   table: ReactTable<typeof dataTableFeatures, ViewerRow, TSelected>;
   byKey: ReadonlyMap<string, ViewerColumn>;
   workspace: string;
+  tableId: number;
   canEdit: boolean;
   canEditRow: (row: ViewerRow) => boolean;
   onOpenRecord?: (id: number) => void;
@@ -151,18 +146,16 @@ export function useRecordsGridColumns<TSelected extends { rowSelection: Record<s
             resizable: true,
             sortable: column.getCanSort(),
             renderHeaderCell: ({ sortDirection }) => (
-              <span className="flex h-full min-w-0 items-center gap-1.5">
-                <NamedIcon
-                  name={meta.icon}
-                  fallback={meta.formatIcon}
-                  className="size-3.5 shrink-0"
-                />
-                <span className="truncate">{meta.name}</span>
-                {sortDirection === "ASC" && <ArrowUpIcon className="ms-auto size-3.5 shrink-0" />}
-                {sortDirection === "DESC" && (
-                  <ArrowDownIcon className="ms-auto size-3.5 shrink-0" />
-                )}
-              </span>
+              <ColumnHeader
+                workspace={workspace}
+                tableId={tableId}
+                column={meta}
+                sortDirection={sortDirection}
+                sortable={column.getCanSort()}
+                onSort={(order) =>
+                  table.setSorting(order ? [{ id: meta.key, desc: order === "desc" }] : [])
+                }
+              />
             ),
             summaryCellClass: "records-summary-cell",
             renderSummaryCell: ({ row }) => (
@@ -203,6 +196,7 @@ export function useRecordsGridColumns<TSelected extends { rowSelection: Record<s
       canEdit,
       canEditRow,
       workspace,
+      tableId,
       onCellChange,
       onOpenRecord,
       selectable,
