@@ -26,7 +26,12 @@ export function useExportRecords(workspace: string, tableId: number, view?: numb
     let rows = selected;
     if (!rows) {
       const local = [
-        ...(dbClient.collection(columnsCollection(tableId)).toArray as { columnName: string; format: string }[]).map((column) => ({
+        ...(
+          dbClient.collection(columnsCollection(tableId)).toArray as {
+            columnName: string;
+            format: string;
+          }[]
+        ).map((column) => ({
           columnName: column.columnName,
           format: column.format,
           isSearchable: false,

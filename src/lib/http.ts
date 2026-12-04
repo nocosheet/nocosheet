@@ -24,8 +24,12 @@ type WriteColumn = { columnName: string; name: string; checkExpression?: string 
 export function writeFailure(error: unknown, columns: WriteColumn[] = []): never {
   const failure = classifyDbError(error);
   const find = (key: string | undefined) => columns.find((item) => item.columnName === key);
-  const reject = (status: ErrorStatus, column: WriteColumn | undefined, reason: string, fallback: string) =>
-    httpError(status, column ? `${column.name}: ${reason}` : fallback, column?.columnName);
+  const reject = (
+    status: ErrorStatus,
+    column: WriteColumn | undefined,
+    reason: string,
+    fallback: string,
+  ) => httpError(status, column ? `${column.name}: ${reason}` : fallback, column?.columnName);
 
   switch (failure.kind) {
     case "unique":
@@ -38,10 +42,7 @@ export function writeFailure(error: unknown, columns: WriteColumn[] = []): never
     case "check": {
       const column = find(/CHECK constraint failed: "?([\w$]+)"?/i.exec(failure.message)?.[1]);
       const readable = (expression: string) =>
-        expression.replace(
-          /\{(\w+)\}/g,
-          (_, name: string) => `{${find(name)?.name ?? name}}`,
-        );
+        expression.replace(/\{(\w+)\}/g, (_, name: string) => `{${find(name)?.name ?? name}}`);
       throw reject(
         400,
         column,
